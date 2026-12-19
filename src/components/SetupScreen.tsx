@@ -78,10 +78,26 @@ export default function SetupScreen({ onComplete, onCancel, initialConfig }: Set
   const [explicitRemoveKey, setExplicitRemoveKey] = useState(false);
   const apiKeyTouchedRef = React.useRef(false);
   const serverUrlTouchedRef = React.useRef(false);
+  // Direct handle on the key field. Android keyboards (Gboard/Samsung clipboard panel, autofill)
+  // can insert text without React's onChange firing, so the DOM value is the source of truth on Save.
+  const apiKeyInputRef = React.useRef<HTMLInputElement>(null);
+
+  const syncApiKeyFromInput = (value: string) => {
+    apiKeyTouchedRef.current = true;
+    if (explicitRemoveKey && value.trim()) {
+      setExplicitRemoveKey(false);
+    }
+    setApiKey(value);
+    if (keyTestStatus !== "idle") {
+      setKeyTestStatus("idle");
+      setKeyTestMessage("");
+    }
+  };
 
   useEffect(() => {
     // Do not wipe what the user is actively typing when native config hydrates in the background
-    if (!apiKeyTouchedRef.current && !explicitRemoveKey) {
+    const domHasText = Boolean(apiKeyInputRef.current?.value);
+    if (!apiKeyTouchedRef.current && !explicitRemoveKey && !domHasText) {
       setApiKey(initialConfig?.apiKey || "");
     }
     if (!serverUrlTouchedRef.current) {
@@ -158,8 +174,13 @@ export default function SetupScreen({ onComplete, onCancel, initialConfig }: Set
       return;
     }
 
-    const cleanedKey = sanitizeApiKey(apiKey);
-    if (apiKey.trim() && !cleanedKey) {
+    const domKeyValue = apiKeyInputRef.current?.value ?? "";
+    const typedKeyValue = explicitRemoveKey ? "" : domKeyValue.trim() ? domKeyValue : apiKey;
+    if (typedKeyValue.trim()) {
+      apiKeyTouchedRef.current = true;
+    }
+    const cleanedKey = sanitizeApiKey(typedKeyValue);
+    if (typedKeyValue.trim() && !cleanedKey) {
       setErrorMsg("Invalid API Key format. Please paste your Gemini API Key again.");
       return;
     }
@@ -320,24 +341,35 @@ export default function SetupScreen({ onComplete, onCancel, initialConfig }: Set
 
               <div className="relative flex items-center">
                 <input
-                  type={showApiKey ? "text" : "password"}
+                  ref={apiKeyInputRef}
+                  type="text"
+                  name="suhani_gemini_key"
                   value={apiKey}
-                  onChange={(e) => {
-                    apiKeyTouchedRef.current = true;
-                    if (explicitRemoveKey && e.target.value.trim()) {
-                      setExplicitRemoveKey(false);
-                    }
-                    setApiKey(e.target.value);
-                    if (keyTestStatus !== "idle") {
-                      setKeyTestStatus("idle");
-                      setKeyTestMessage("");
-                    }
+                  onChange={(e) => syncApiKeyFromInput(e.target.value)}
+                  onInput={(e) => syncApiKeyFromInput((e.target as HTMLInputElement).value)}
+                  onPaste={() => {
+                    // Read the field after the paste has landed in the DOM
+                    setTimeout(() => {
+                      const v = apiKeyInputRef.current?.value ?? "";
+                      if (v) syncApiKeyFromInput(v);
+                    }, 0);
+                  }}
+                  onBlur={(e) => {
+                    const v = e.currentTarget.value;
+                    if (v !== apiKey) syncApiKeyFromInput(v);
                   }}
                   autoComplete="off"
                   autoCorrect="off"
                   autoCapitalize="off"
                   spellCheck={false}
-                  placeholder="AIzaSy... paste karein"
+                  data-lpignore="true"
+                  data-1p-ignore="true"
+                  placeholder="AIzaSy... ya AQ.... paste karein"
+                  style={
+                    {
+                      WebkitTextSecurity: showApiKey ? "none" : "disc",
+                    } as React.CSSProperties
+                  }
                   className="w-full bg-black/50 border border-white/15 rounded-xl pl-3.5 pr-11 py-2.5 sm:py-3 text-xs sm:text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-violet-500 transition-colors font-mono"
                 />
                 <button
