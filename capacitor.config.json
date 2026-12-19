@@ -1,0 +1,15 @@
+{
+  "appId": "com.virtualcompanion.app",
+  "appName": "Virtual Companion",
+  "webDir": "dist",
+  "backgroundColor": "#0A0C10",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "android": {
+    "backgroundColor": "#0A0C10",
+    "allowMixedContent": true,
+    "captureInput": true
+  }
+}

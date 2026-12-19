@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Virtual Companion</string>
+    <string name="title_activity_main">Virtual Companion</string>
+    <string name="package_name">com.virtualcompanion.app</string>
+    <string name="custom_url_scheme">com.virtualcompanion.app</string>
+    <string name="accessibility_service_description">Allows Zoya voice control to perform tap, type, scroll, and swipe gestures when Touch permission is enabled.</string>
+</resources>

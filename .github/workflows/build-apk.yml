@@ -1,0 +1,181 @@
+name: Build Virtual Companion Android APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android-apk:
+    name: Build Debug & Signed Release APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Java JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Android SDK (API 36)
+        uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: true
+          packages: 'platforms;android-36 build-tools;36.0.0 platform-tools'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --legacy-peer-deps || npm install --legacy-peer-deps --no-audit --no-fund
+          else
+            npm install --legacy-peer-deps --no-audit --no-fund
+          fi
+
+      - name: Run TypeScript Lint & Build Web App
+        run: |
+          npm run lint
+          npm run build
+
+      - name: Ensure Android Project & Sync Capacitor
+        run: |
+          if [ ! -d android ]; then
+            if [ ! -f capacitor.config.json ]; then
+              cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.virtualcompanion.app",
+            "appName": "Virtual Companion",
+            "webDir": "dist",
+            "server": {
+              "androidScheme": "https"
+            }
+          }
+          EOF
+            fi
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Prepare Release Signing Keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          KEYSTORE_PATH="$RUNNER_TEMP/release-signing.keystore"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+            KS_PASS="${KEYSTORE_PASSWORD:-android}"
+            K_ALIAS="${KEY_ALIAS:-release}"
+            K_PASS="${KEY_PASSWORD:-$KS_PASS}"
+            echo "Decoded release keystore from repository secrets."
+          else
+            KS_PASS="androidrelease"
+            K_ALIAS="suhani-release"
+            K_PASS="androidrelease"
+            keytool -genkeypair -v \
+              -storetype PKCS12 \
+              -keystore "$KEYSTORE_PATH" \
+              -storepass "$KS_PASS" \
+              -keypass "$K_PASS" \
+              -alias "$K_ALIAS" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Virtual Companion, OU=Mobile, O=Suhani, L=IN, S=IN, C=IN"
+            echo "Generated fallback PKCS12 release keystore."
+          fi
+          echo "ANDROID_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+          echo "ANDROID_KEYSTORE_PASSWORD=$KS_PASS" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_ALIAS=$K_ALIAS" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_PASSWORD=$K_PASS" >> "$GITHUB_ENV"
+
+      - name: Build Debug & Release APKs
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew assembleRelease --no-daemon --stacktrace || true
+
+      - name: Sign & Verify APKs
+        run: |
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          ZIPALIGN="$SDK_ROOT/build-tools/36.0.0/zipalign"
+          APKSIGNER="$SDK_ROOT/build-tools/36.0.0/apksigner"
+
+          mkdir -p release-apks
+          APP_VERSION=$(node -p "require('./package.json').version" 2>/dev/null || echo "1.0.0")
+
+          DEBUG_APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          if [ ! -f "$DEBUG_APK" ]; then
+            echo "Debug APK missing at $DEBUG_APK"
+            exit 1
+          fi
+          cp "$DEBUG_APK" "release-apks/Virtual-Companion-v${APP_VERSION}-debug.apk"
+          "$APKSIGNER" verify --verbose "release-apks/Virtual-Companion-v${APP_VERSION}-debug.apk"
+
+          RELEASE_SIGNED_APK="android/app/build/outputs/apk/release/app-release.apk"
+          RELEASE_UNSIGNED_APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          OUT_RELEASE="release-apks/Virtual-Companion-v${APP_VERSION}-release.apk"
+
+          if [ -f "$RELEASE_SIGNED_APK" ]; then
+            cp "$RELEASE_SIGNED_APK" "$OUT_RELEASE"
+            "$APKSIGNER" verify --verbose "$OUT_RELEASE"
+          elif [ -f "$RELEASE_UNSIGNED_APK" ]; then
+            ALIGNED_TMP="$RUNNER_TEMP/app-release-aligned.apk"
+            rm -f "$ALIGNED_TMP"
+            "$ZIPALIGN" -f -v -p 4 "$RELEASE_UNSIGNED_APK" "$ALIGNED_TMP"
+            "$APKSIGNER" sign \
+              --ks "$ANDROID_KEYSTORE_PATH" \
+              --ks-key-alias "$ANDROID_KEY_ALIAS" \
+              --ks-pass "pass:$ANDROID_KEYSTORE_PASSWORD" \
+              --key-pass "pass:$ANDROID_KEY_PASSWORD" \
+              --out "$OUT_RELEASE" \
+              "$ALIGNED_TMP"
+            "$APKSIGNER" verify --verbose "$OUT_RELEASE"
+          else
+            echo "Warning: No release APK artifact found to sign."
+          fi
+
+          ls -lh release-apks/
+
+      - name: Upload APKs to GitHub Actions Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Virtual-Companion-APKs
+          path: release-apks/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish APKs to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        continue-on-error: true
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Virtual Companion v1.0.${{ github.run_number }}
+          make_latest: true
+          body: |
+            Automated Android Debug & Signed Release APK build for **Virtual Companion**.
+
+            ### Downloads:
+            - `*-release.apk` — Signed Release APK for direct installation on Android.
+            - `*-debug.apk` — Debug APK for testing.
+          files: release-apks/*.apk
+          draft: false
+          prerelease: false

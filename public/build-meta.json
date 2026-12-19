@@ -1,0 +1,468 @@
+{
+  "version": "v2.7.27",
+  "buildNumber": "2026.12.19.28-7f872961",
+  "commitHash": "7f872961",
+  "buildTimestamp": "2026-12-19T23:22:22.442Z",
+  "lastUpdatedDate": "December 20, 2026",
+  "lastUpdatedTime": "04:52 AM IST",
+  "releaseTitle": "Automated Release & Live Synchronization Update",
+  "badge": "Latest Live 🚀",
+  "channel": "Production Release",
+  "environment": "Cloud Production (Live)",
+  "whatsNew": [
+    {
+      "title": "Automated Version Engine (ऑटो-वर्ज़न इंक्रीमेंट)",
+      "description": "कोड में नए बदलाव होते ही सिस्टम स्वतः वर्ज़न को v2.7.27 पर अपडेट करता है।",
+      "icon": "🚀",
+      "tag": "Auto-Build"
+    },
+    {
+      "title": "Clean Minimal UI (क्लीन मेन स्क्रीन)",
+      "description": "मेन स्क्रीन को बिना किसी अनावश्‍यक बैज के क्लीन और फ़ास्ट रखा गया है।",
+      "icon": "✨",
+      "tag": "UI/UX"
+    },
+    {
+      "title": "Instant Live Updates (लाइव अपडेट चेकर)",
+      "description": "Specification में Check for Updates बटन से नए वर्ज़न तुरंत डिटेक्ट और रीलोड होते हैं।",
+      "icon": "🔄",
+      "tag": "Live"
+    }
+  ],
+  "specifications": [
+    {
+      "label": "AI Model & Engine",
+      "value": "Gemini Live Multimodal API",
+      "detail": "Ultra-fast bidirectional streaming via WebSocket (RFC 6455)",
+      "badge": "Realtime"
+    },
+    {
+      "label": "Audio Streaming Architecture",
+      "value": "16-bit Linear PCM AudioWorklet",
+      "detail": "16,000 Hz input sampling, 24,000 Hz high-fidelity Float32 output",
+      "badge": "Full-Duplex"
+    },
+    {
+      "label": "Latency & Response Budget",
+      "value": "Zero-Lag (Budget = 0)",
+      "detail": "Thinking delay completely bypassed for instantaneous natural conversation",
+      "badge": "Instant"
+    },
+    {
+      "label": "Voice Persona Lock",
+      "value": "100% Locked Female Voice",
+      "detail": "Strict female timbre lock on Kore (मोहिनी), Aoede (सुरीली) and Leda",
+      "badge": "Sweet Tone"
+    },
+    {
+      "label": "Background Media Sync",
+      "value": "Session-Bound Lifecycle",
+      "detail": "Video runs strictly while assistant is active; pauses & resets on idle",
+      "badge": "Smart Sync"
+    },
+    {
+      "label": "Turn-Taking & Interruption",
+      "value": "250ms Fast VAD Engine",
+      "detail": "Adaptive Voice Activity Detection with natural conversational barge-in",
+      "badge": "Adaptive"
+    }
+  ],
+  "versionHistory": [
+    {
+      "version": "v2.7.27",
+      "build": "2026.12.19.28-7f872961",
+      "date": "December 20, 2026",
+      "time": "04:52 AM IST",
+      "title": "Automated Release & Live Synchronization Update",
+      "changes": [
+        "Automated version increment to v2.7.27 on code build",
+        "Build timestamp updated to 04:52 AM IST on December 20, 2026",
+        "Content hash generated: 7f872961"
+      ]
+    },
+    {
+      "version": "v2.7.26",
+      "build": "2026.12.19.27-edf6685b",
+      "date": "December 20, 2026",
+      "time": "04:49 AM IST",
+      "title": "Automated Release & Live Synchronization Update",
+      "changes": [
+        "Automated version increment to v2.7.26 on code build",
+        "Build timestamp updated to 04:49 AM IST on December 20, 2026",
+        "Content hash generated: edf6685b"
+      ]
+    },
+    {
+      "version": "v2.7.25",
+      "build": "2026.12.19.26-9e627f5a",
+      "date": "December 19, 2026",
+      "time": "10:51 PM IST",
+      "title": "Automated Release & Live Synchronization Update",
+      "changes": [
+        "Automated version increment to v2.7.25 on code build",
+        "Build timestamp updated to 10:51 PM IST on December 19, 2026",
+        "Content hash generated: 9e627f5a"
+      ]
+    },
+    {
+      "version": "v2.7.24",
+      "build": "2026.12.19.25-405a0d66",
+      "date": "December 19, 2026",
+      "time": "10:50 PM IST",
+      "title": "Automated Release & Live Synchronization Update",
+      "changes": [
+        "Automated version increment to v2.7.24 on code build",
+        "Build timestamp updated to 10:50 PM IST on December 19, 2026",
+        "Content hash generated: 405a0d66"
+      ]
+    },
+    {
+      "version": "v2.7.23",
+      "build": "2026.12.19.24-bbe1b7c4",
+      "date": "December 19, 2026",
+      "time": "10:49 PM IST",
+      "title": "Automated Release & Live Synchronization Update",
+      "changes": [
+        "Automated version increment to v2.7.23 on code build",
+        "Build timestamp updated to 10:49 PM IST on December 19, 2026",
+        "Content hash generated: bbe1b7c4"
+      ]
+    },
+    {
+      "version": "v2.7.22",
+      "build": "2026.12.19.23-1be2cd48",
+      "date": "December 19, 2026",
+      "time": "10:46 PM IST",
+      "title": "Automated Release & Live Synchronization Update",
+      "changes": [
+        "Automated version increment to v2.7.22 on code build",
+        "Build timestamp updated to 10:46 PM IST on December 19, 2026",
+        "Content hash generated: 1be2cd48"
+      ]
+    },
+    {
+      "version": "v2.7.21",
+      "build": "2026.12.19.22-eec8f624",
+      "date": "December 19, 2026",
+      "time": "10:21 PM IST",
+      "title": "Automated Release & Live Synchronization Update",
+      "changes": [
+        "Automated version increment to v2.7.21 on code build",
+        "Build timestamp updated to 10:21 PM IST on December 19, 2026",
+        "Content hash generated: eec8f624"
+      ]
+    },
+    {
+      "version": "v2.7.20",
+      "build": "2026.12.19.21-4fd5188e",
+      "date": "December 19, 2026",
+      "time": "10:21 PM IST",
+      "title": "Automated Release & Live Synchronization Update",
+      "changes": [
+        "Automated version increment to v2.7.20 on code build",
+        "Build timestamp updated to 10:20 PM IST on December 19, 2026",
+        "Content hash generated: 4fd5188e"
+      ]
+    },
+    {
+      "version": "v2.7.19",
+      "build": "2026.12.19.20-598cbf8a",
+      "date": "December 19, 2026",
+      "time": "10:17 PM IST",
+      "title": "Automated Release & Live Synchronization Update",
+      "changes": [
+        "Automated version increment to v2.7.19 on code build",
+        "Build timestamp updated to 09:26 PM IST on December 19, 2026",
+        "Content hash generated: 598cbf8a"
+      ]
+    },
+    {
+      "version": "v2.7.18",
+      "build": "2026.12.19.19-029438d5",
+      "date": "December 19, 2026",
+      "time": "09:25 PM IST",
+      "title": "Automated Release & Live Synchronization Update",
+      "changes": [
+        "Automated version increment to v2.7.18 on code build",
+        "Build timestamp updated to 09:25 PM IST on December 19, 2026",
+        "Content hash generated: 029438d5"
+      ]
+    },
+    {
+      "version": "v2.7.17",
+      "build": "2026.12.19.18-2d6c1a9a",
+      "date": "December 19, 2026",
+      "time": "08:11 AM IST",
+      "title": "Automated Release & Live Synchronization Update",
+      "changes": [
+        "Automated version increment to v2.7.17 on code build",
+        "Build timestamp updated to 08:11 AM IST on December 19, 2026",
+        "Content hash generated: 2d6c1a9a"
+      ]
+    },
+    {
+      "version": "v2.7.16",
+      "build": "2026.12.19.17-ddb818be",
+      "date": "December 19, 2026",
+      "time": "08:11 AM IST",
+      "title": "Automated Release & Live Synchronization Update",
+      "changes": [
+        "Automated version increment to v2.7.16 on code build",
+        "Build timestamp updated to 08:11 AM IST on December 19, 2026",
+        "Content hash generated: ddb818be"
+      ]
+    },
+    {
+      "version": "v2.7.15",
+      "build": "2026.12.16.16-2295df4a",
+      "date": "December 16, 2026",
+      "time": "07:41 PM IST",
+      "title": "Automated Release & Live Synchronization Update",
+      "changes": [
+        "Automated version increment to v2.7.15 on code build",
+        "Build timestamp updated to 07:41 PM IST on December 16, 2026",
+        "Content hash generated: 2295df4a"
+      ]
+    },
+    {
+      "version": "v2.7.14",
+      "build": "2026.12.16.15-d8237451",
+      "date": "December 16, 2026",
+      "time": "07:40 PM IST",
+      "title": "Automated Release & Live Synchronization Update",
+      "changes": [
+        "Automated version increment to v2.7.14 on code build",
+        "Build timestamp updated to 07:40 PM IST on December 16, 2026",
+        "Content hash generated: d8237451"
+      ]
+    },
+    {
+      "version": "v2.7.13",
+      "build": "2026.12.16.14-cd527f15",
+      "date": "December 16, 2026",
+      "time": "07:34 PM IST",
+      "title": "Automated Release & Live Synchronization Update",
+      "changes": [
+        "Automated version increment to v2.7.13 on code build",
+        "Build timestamp updated to 07:29 PM IST on December 16, 2026",
+        "Content hash generated: cd527f15"
+      ]
+    },
+    {
+      "version": "v2.7.12",
+      "build": "2026.12.16.13-42f4f6f4",
+      "date": "December 16, 2026",
+      "time": "07:25 PM IST",
+      "title": "Automated Release & Live Synchronization Update",
+      "changes": [
+        "Automated version increment to v2.7.12 on code build",
+        "Build timestamp updated to 07:14 PM IST on December 16, 2026",
+        "Content hash generated: 42f4f6f4"
+      ]
+    },
+    {
+      "version": "v2.7.11",
+      "build": "2026.12.16.12-d4c929c4",
+      "date": "December 16, 2026",
+      "time": "07:13 PM IST",
+      "title": "Automated Release & Live Synchronization Update",
+      "changes": [
+        "Automated version increment to v2.7.11 on code build",
+        "Build timestamp updated to 07:13 PM IST on December 16, 2026",
+        "Content hash generated: d4c929c4"
+      ]
+    },
+    {
+      "version": "v2.7.10",
+      "build": "2026.12.16.11-2fb79a6a",
+      "date": "December 16, 2026",
+      "time": "07:04 PM IST",
+      "title": "Automated Release & Live Synchronization Update",
+      "changes": [
+        "Automated version increment to v2.7.10 on code build",
+        "Build timestamp updated to 06:42 PM IST on December 16, 2026",
+        "Content hash generated: 2fb79a6a"
+      ]
+    },
+    {
+      "version": "v2.7.9",
+      "build": "2026.12.16.10-d50ef418",
+      "date": "December 16, 2026",
+      "time": "06:19 PM IST",
+      "title": "Automated Release & Live Synchronization Update",
+      "changes": [
+        "Automated version increment to v2.7.9 on code build",
+        "Build timestamp updated to 11:53 AM IST on December 8, 2026",
+        "Content hash generated: d50ef418"
+      ]
+    },
+    {
+      "version": "v2.7.8",
+      "build": "2026.12.08.9-d12b2dc1",
+      "date": "December 8, 2026",
+      "time": "11:50 AM IST",
+      "title": "Automated Release & Live Synchronization Update",
+      "changes": [
+        "Automated version increment to v2.7.8 on code build",
+        "Build timestamp updated to 08:30 AM IST on December 8, 2026",
+        "Content hash generated: d12b2dc1"
+      ]
+    },
+    {
+      "version": "v2.7.7",
+      "build": "2026.11.23.8-935c824b",
+      "date": "November 23, 2026",
+      "time": "07:40 PM IST",
+      "title": "Automated Release & Live Synchronization Update",
+      "changes": [
+        "Automated version increment to v2.7.7 on code build",
+        "Build timestamp updated to 07:35 PM IST on November 23, 2026",
+        "Content hash generated: 935c824b"
+      ]
+    },
+    {
+      "version": "v2.7.6",
+      "build": "2026.11.23.7-9a0dd08b",
+      "date": "November 23, 2026",
+      "time": "07:12 PM IST",
+      "title": "Automated Release & Live Synchronization Update",
+      "changes": [
+        "Automated version increment to v2.7.6 on code build",
+        "Build timestamp updated to 07:12 PM IST on November 23, 2026",
+        "Content hash generated: 9a0dd08b"
+      ]
+    },
+    {
+      "version": "v2.7.5",
+      "build": "2026.11.12.6-6b4b0ecc",
+      "date": "November 12, 2026",
+      "time": "03:06 PM IST",
+      "title": "Automated Release & Live Synchronization Update",
+      "changes": [
+        "Automated version increment to v2.7.5 on code build",
+        "Build timestamp updated to 03:05 PM IST on November 12, 2026",
+        "Content hash generated: 6b4b0ecc"
+      ]
+    },
+    {
+      "version": "v2.7.4",
+      "build": "2026.11.12.5-10a186fd",
+      "date": "November 12, 2026",
+      "time": "03:02 PM IST",
+      "title": "Automated Release & Live Synchronization Update",
+      "changes": [
+        "Automated version increment to v2.7.4 on code build",
+        "Build timestamp updated to 02:59 PM IST on November 12, 2026",
+        "Content hash generated: 10a186fd"
+      ]
+    },
+    {
+      "version": "v2.8.0",
+      "build": "2026.11.12.5-server-live",
+      "date": "November 12, 2026",
+      "time": "02:45 PM IST",
+      "title": "Full-Stack Server-Side Gemini & Live API Architecture",
+      "changes": [
+        "Created server.ts full-stack Express backend with Gemini Live WebSocket bridge at /api/live-ws",
+        "Migrated text chat and text-to-speech to server REST endpoints",
+        "Removed @google/genai client bundle dependency and cleaned vite.config.ts defines",
+        "Provided instant companion start without setup blocking"
+      ]
+    },
+    {
+      "version": "v2.7.3",
+      "build": "2026.11.12.4-74bc936d",
+      "date": "November 12, 2026",
+      "time": "02:53 PM IST",
+      "title": "Automated Release & Live Synchronization Update",
+      "changes": [
+        "Automated version increment to v2.7.3 on code build",
+        "Build timestamp updated to 02:41 PM IST on November 12, 2026",
+        "Content hash generated: 74bc936d"
+      ]
+    },
+    {
+      "version": "v2.7.2",
+      "build": "2026.11.12.3-c732565b",
+      "date": "November 12, 2026",
+      "time": "02:33 PM IST",
+      "title": "Automated Release & Live Synchronization Update",
+      "changes": [
+        "Automated version increment to v2.7.2 on code build",
+        "Build timestamp updated to 02:30 PM IST on November 12, 2026",
+        "Content hash generated: c732565b"
+      ]
+    },
+    {
+      "version": "v2.7.1",
+      "build": "2026.11.12.2-d0c53744",
+      "date": "November 12, 2026",
+      "time": "02:19 PM IST",
+      "title": "Automated Release & Live Synchronization Update",
+      "changes": [
+        "Automated version increment to v2.7.1 on code build",
+        "Build timestamp updated to 02:19 PM IST on November 12, 2026",
+        "Content hash generated: d0c53744"
+      ]
+    },
+    {
+      "version": "v2.7.0",
+      "build": "2026.10.04.1-42706153",
+      "date": "October 5, 2026",
+      "time": "12:06 AM IST",
+      "title": "Automated Semantic Versioning & Live Synchronization Engine",
+      "changes": [
+        "Engineered automated semantic version bumper on code change",
+        "Standardized UI button strictly to 'Check for Updates'",
+        "Integrated deterministic content-hash build pipeline",
+        "Fixed hash cyclic dependency for stable releases"
+      ]
+    },
+    {
+      "version": "v2.6.0",
+      "build": "2026.10.04.2-prod",
+      "date": "October 4, 2026",
+      "time": "10:50 PM IST",
+      "title": "Dedicated System Specification Section & Decoupled Personalization",
+      "changes": [
+        "Removed version details from Personalised Settings modal",
+        "Created dedicated Specification & Version modal",
+        "Added Comprehensive Technical System Specifications overview"
+      ]
+    },
+    {
+      "version": "v2.5.0",
+      "build": "2026.10.04.1-prod",
+      "date": "October 4, 2026",
+      "time": "09:25 PM IST",
+      "title": "Smart Video Sync & Lightning Conversational Flow",
+      "changes": [
+        "Smart Background video playback synchronized strictly to assistant active session",
+        "Thinking delay bypassed (thinkingBudget: 0) for zero-wait speech output",
+        "Continuous 16-bit PCM Audio Chunk alignment to eliminate sound distortion"
+      ]
+    },
+    {
+      "version": "v2.4.0",
+      "build": "2026.09.29.3-prod",
+      "date": "September 29, 2026",
+      "time": "07:15 PM IST",
+      "title": "Female Voice Safeguard & Activity Detection Tuning",
+      "changes": [
+        "Voice sanitization and persona enforcement",
+        "Activity Handling tuning with 250ms VAD trigger"
+      ]
+    },
+    {
+      "version": "v2.0.0",
+      "build": "2026.09.20.1-prod",
+      "date": "September 20, 2026",
+      "time": "03:40 PM IST",
+      "title": "Gemini Live API Bidirectional Audio & Custom Video Backgrounds",
+      "changes": [
+        "Integration of Gemini 3.8 Live API WebSocket",
+        "Custom video wallpaper upload and loop canvas"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+memory.json
+memory.json.tmp
+learning.json
+learning.json.tmp
+.memory-auth.json
+.memory-auth.json.tmp
+

@@ -1,0 +1,22 @@
+{
+  "automations": [
+    {
+      "id": "auto_1797430406855_0oo2gg",
+      "title": "WhatsApp खोलो",
+      "type": "action",
+      "message": "",
+      "actionText": "WhatsApp खोलो",
+      "time": "08:00",
+      "schedule": "daily",
+      "enabled": true,
+      "createdAt": 1797430406855,
+      "lastRun": 1797430489962,
+      "lastRunDateKey": "2026-12-16",
+      "lastResult": {
+        "status": "रोका गया",
+        "details": "ऑटोमेशन से फ़ोन कंट्रोल की अनुमति बंद है। Settings > Permissions में जाकर इसे चालू करें।",
+        "timestamp": 1797430422362
+      }
+    }
+  ]
+}
