@@ -1,5 +1,12 @@
 apply plugin: 'com.android.application'
 
+// Rebuild the fixed signing keystore from the committed base64 text (binary files can't live in text-only commits)
+def stableKeystoreFile = file('suhani-stable.keystore')
+def stableKeystoreB64 = file('suhani-stable.keystore.b64')
+if (!stableKeystoreFile.exists() && stableKeystoreB64.exists()) {
+    stableKeystoreFile.bytes = stableKeystoreB64.text.trim().decodeBase64()
+}
+
 android {
     namespace "com.virtualcompanion.app"
     compileSdk rootProject.ext.compileSdkVersion
@@ -7,7 +14,8 @@ android {
         applicationId "com.virtualcompanion.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
+        // Increases on every GitHub Actions run so a new APK installs as an update (keeps app data)
+        versionCode Integer.parseInt(System.getenv("GITHUB_RUN_NUMBER") ?: "1")
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -25,9 +33,27 @@ android {
         abortOnError false
     }
     signingConfigs {
+        // Fixed signing key: every build has the SAME signature, so a new APK installs over the old one
+        // and saved data (API key, memory, settings) is kept. (A fresh key per build forces uninstall = data loss.)
+        debug {
+            def stableKeystore = file('suhani-stable.keystore')
+            if (stableKeystore.exists()) {
+                storeFile stableKeystore
+                storePassword 'suhani-stable'
+                keyAlias 'suhani'
+                keyPassword 'suhani-stable'
+            }
+        }
         release {
             def keystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
-            if (keystorePath != null && !keystorePath.isEmpty() && file(keystorePath).exists()) {
+            def stableKeystore = file('suhani-stable.keystore')
+            // The committed stable keystore wins, so the workflow's per-run generated fallback key is never used
+            if (stableKeystore.exists()) {
+                storeFile stableKeystore
+                storePassword 'suhani-stable'
+                keyAlias 'suhani'
+                keyPassword 'suhani-stable'
+            } else if (keystorePath != null && !keystorePath.isEmpty() && file(keystorePath).exists()) {
                 storeFile file(keystorePath)
                 storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
                 keyAlias System.getenv("ANDROID_KEY_ALIAS")
@@ -38,7 +64,7 @@ android {
     buildTypes {
         release {
             def keystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
-            if (keystorePath != null && !keystorePath.isEmpty() && file(keystorePath).exists()) {
+            if ((keystorePath != null && !keystorePath.isEmpty() && file(keystorePath).exists()) || file('suhani-stable.keystore').exists()) {
                 signingConfig signingConfigs.release
             }
             minifyEnabled false
