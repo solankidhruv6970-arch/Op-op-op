@@ -47,6 +47,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(ZoyaPhoneControlPlugin.class);
         registerPlugin(ContactCallPlugin.class);
+        registerPlugin(ZoyaExtrasPlugin.class);
         super.onCreate(savedInstanceState);
 
         // Volume buttons always control the MEDIA slider while the app is open
@@ -68,9 +69,36 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    // Once: ask for "no battery restriction" and "show over other apps" so the wake word keeps working in background
+    private void askBackgroundAccessOnce() {
+        try {
+            android.content.SharedPreferences prefs = getSharedPreferences("suhani_app_prefs", MODE_PRIVATE);
+            if (prefs.getBoolean("bg_access_asked", false)) return;
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return;
+            android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+            boolean battery = pm == null || pm.isIgnoringBatteryOptimizations(getPackageName());
+            boolean overlay = android.provider.Settings.canDrawOverlays(this);
+            if (battery && overlay) return;
+            prefs.edit().putBoolean("bg_access_asked", true).apply();
+            android.content.Intent intent;
+            if (!battery) {
+                intent = new android.content.Intent(
+                    android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                    android.net.Uri.parse("package:" + getPackageName()));
+            } else {
+                intent = new android.content.Intent(
+                    android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    android.net.Uri.parse("package:" + getPackageName()));
+            }
+            startActivity(intent);
+        } catch (Exception ignored) {
+        }
+    }
+
     @Override
     public void onResume() {
         super.onResume();
+        askBackgroundAccessOnce();
         if (!audioRouteWatching) {
             audioRouteWatching = true;
             audioRouteHandler.post(audioRouteFixer);

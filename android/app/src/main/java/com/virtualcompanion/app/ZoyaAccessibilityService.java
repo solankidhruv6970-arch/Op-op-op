@@ -110,6 +110,89 @@ public class ZoyaAccessibilityService extends AccessibilityService {
         }
     }
 
+    // Multi-finger gesture: several strokes dispatched at the same time (like 2-10 fingers in games)
+    public void performMultiTouch(org.json.JSONArray strokes, final ActionCallback callback) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
+            callback.onComplete(false, "Multi-touch requires Android 7.0+");
+            return;
+        }
+        if (strokes == null || strokes.length() == 0) {
+            callback.onComplete(false, "No touches provided");
+            return;
+        }
+        try {
+            int maxStrokes = Math.max(1, GestureDescription.getMaxStrokeCount());
+            int count = Math.min(strokes.length(), maxStrokes);
+            long maxDuration = GestureDescription.getMaxGestureDuration();
+            GestureDescription.Builder builder = new GestureDescription.Builder();
+            for (int i = 0; i < count; i++) {
+                org.json.JSONObject t = strokes.getJSONObject(i);
+                float sx = Math.max(1f, (float) t.optDouble("startX", 540));
+                float sy = Math.max(1f, (float) t.optDouble("startY", 960));
+                float ex = Math.max(1f, (float) t.optDouble("endX", sx));
+                float ey = Math.max(1f, (float) t.optDouble("endY", sy));
+                long start = Math.max(0L, t.optLong("startMs", 0L));
+                long dur = Math.max(10L, Math.min(maxDuration - start, t.optLong("durationMs", 120L)));
+                Path path = new Path();
+                path.moveTo(sx, sy);
+                if (ex != sx || ey != sy) {
+                    path.lineTo(ex, ey);
+                } else {
+                    path.lineTo(sx + 0.1f, sy);
+                }
+                builder.addStroke(new GestureDescription.StrokeDescription(path, start, Math.max(10L, dur)));
+            }
+            final int used = count;
+            boolean dispatched = dispatchGesture(builder.build(), new GestureResultCallback() {
+                @Override
+                public void onCompleted(GestureDescription gestureDescription) {
+                    callback.onComplete(true, used + "-finger gesture completed");
+                }
+
+                @Override
+                public void onCancelled(GestureDescription gestureDescription) {
+                    callback.onComplete(false, "Multi-touch gesture was cancelled");
+                }
+            }, null);
+            if (!dispatched) {
+                callback.onComplete(false, "Failed to dispatch multi-touch gesture");
+            }
+        } catch (Exception e) {
+            callback.onComplete(false, "Multi-touch error: " + e.getMessage());
+        }
+    }
+
+    public void performGlobal(String name, final ActionCallback callback) {
+        String n = name == null ? "" : name.trim().toLowerCase();
+        int action;
+        switch (n) {
+            case "back": action = GLOBAL_ACTION_BACK; break;
+            case "home": action = GLOBAL_ACTION_HOME; break;
+            case "recents": action = GLOBAL_ACTION_RECENTS; break;
+            case "notifications": action = GLOBAL_ACTION_NOTIFICATIONS; break;
+            case "quick_settings": action = GLOBAL_ACTION_QUICK_SETTINGS; break;
+            case "lock_screen":
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+                    callback.onComplete(false, "Lock screen requires Android 9+");
+                    return;
+                }
+                action = GLOBAL_ACTION_LOCK_SCREEN;
+                break;
+            case "screenshot":
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+                    callback.onComplete(false, "Screenshot requires Android 9+");
+                    return;
+                }
+                action = GLOBAL_ACTION_TAKE_SCREENSHOT;
+                break;
+            default:
+                callback.onComplete(false, "Unknown action: " + name);
+                return;
+        }
+        boolean ok = performGlobalAction(action);
+        callback.onComplete(ok, ok ? "Done: " + n : "Could not do: " + n);
+    }
+
     public void performScroll(String direction, final ActionCallback callback) {
         DisplayMetrics metrics = getResources().getDisplayMetrics();
         float width = metrics.widthPixels;
