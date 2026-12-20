@@ -6,6 +6,7 @@ export interface ContactCallPlugin {
     number?: string;
   }): Promise<{ success: boolean; name?: string; number?: string }>;
   lookupContact(options: { name: string }): Promise<{ found: boolean; number?: string }>;
+  lookupEmail(options: { name: string }): Promise<{ found: boolean; email?: string }>;
 }
 
 const ContactCall = registerPlugin<ContactCallPlugin>("ContactCall", {
@@ -17,6 +18,9 @@ const ContactCall = registerPlugin<ContactCallPlugin>("ContactCall", {
       return { success: Boolean(number), name, number };
     },
     async lookupContact() {
+      return { found: false };
+    },
+    async lookupEmail() {
       return { found: false };
     },
   }),
