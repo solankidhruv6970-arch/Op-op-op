@@ -1,4 +1,5 @@
 import NativePhoneControl from "../plugins/phoneControl";
+import NativeExtras from "../plugins/phoneExtras";
 import { PHONE_CALL_TOOL_NAME, runCallContact, resolveRecipientNumber } from "./contactCallTool";
 
 export interface DevicePermissionsState {
@@ -345,7 +346,7 @@ export async function runPermittedPhoneTool(
       });
     } else if (toolName === "phone_multi_touch") {
       const touches = Array.isArray(args.touches) ? args.touches : [];
-      result = await NativePhoneControl.multiTouch({
+      result = await NativeExtras.multiTouch({
         strokes: touches.slice(0, 10).map((t: any) => ({
           startX: Number(t.startX ?? t.x) || 540,
           startY: Number(t.startY ?? t.y) || 960,
@@ -356,7 +357,7 @@ export async function runPermittedPhoneTool(
         })),
       });
     } else if (toolName === "phone_system_button") {
-      result = await NativePhoneControl.globalAction({ name: String(args.button || "") });
+      result = await NativeExtras.globalAction({ name: String(args.button || "") });
     } else if (toolName === "phone_switch_app") {
       result = await NativePhoneControl.switchApp({ appName: String(args.appName || "") });
     } else if (toolName === "phone_send_message") {
