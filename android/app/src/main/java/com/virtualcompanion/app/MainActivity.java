@@ -98,10 +98,29 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onResume() {
         super.onResume();
-        askBackgroundAccessOnce();
+        askRuntimePermissions();
+        audioRouteHandler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                askBackgroundAccessOnce();
+            }
+        }, 2500);
         if (!audioRouteWatching) {
             audioRouteWatching = true;
             audioRouteHandler.post(audioRouteFixer);
+        }
+    }
+
+    // Capacitor pauses the WebView when the app goes to background, which kills the live voice session.
+    // Resume it right away so Suhani keeps listening and acting while other apps are open.
+    private void keepWebViewAlive() {
+        try {
+            if (getBridge() != null && getBridge().getWebView() != null) {
+                final android.webkit.WebView wv = getBridge().getWebView();
+                wv.onResume();
+                wv.resumeTimers();
+            }
+        } catch (Exception ignored) {
         }
     }
 
@@ -110,5 +129,52 @@ public class MainActivity extends BridgeActivity {
         audioRouteWatching = false;
         audioRouteHandler.removeCallbacks(audioRouteFixer);
         super.onPause();
+        keepWebViewAlive();
+        audioRouteHandler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                keepWebViewAlive();
+            }
+        }, 300);
+    }
+
+    @Override
+    public void onStop() {
+        super.onStop();
+        keepWebViewAlive();
+        audioRouteHandler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                keepWebViewAlive();
+            }
+        }, 300);
+    }
+
+    // Shows the normal Android "Allow" popups for everything the assistant needs, one after another
+    private void askRuntimePermissions() {
+        try {
+            java.util.ArrayList<String> missing = new java.util.ArrayList<>();
+            String[] wanted = new String[] {
+                android.Manifest.permission.RECORD_AUDIO,
+                android.Manifest.permission.READ_CONTACTS,
+                android.Manifest.permission.CALL_PHONE,
+                android.Manifest.permission.CAMERA
+            };
+            for (String perm : wanted) {
+                if (androidx.core.content.ContextCompat.checkSelfPermission(this, perm)
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    missing.add(perm);
+                }
+            }
+            if (Build.VERSION.SDK_INT >= 33
+                && androidx.core.content.ContextCompat.checkSelfPermission(this, "android.permission.POST_NOTIFICATIONS")
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                missing.add("android.permission.POST_NOTIFICATIONS");
+            }
+            if (!missing.isEmpty()) {
+                androidx.core.app.ActivityCompat.requestPermissions(this, missing.toArray(new String[0]), 7201);
+            }
+        } catch (Exception ignored) {
+        }
     }
 }
