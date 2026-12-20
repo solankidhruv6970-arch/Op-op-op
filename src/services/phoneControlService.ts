@@ -1,4 +1,5 @@
 import NativePhoneControl from "../plugins/phoneControl";
+import { PHONE_CALL_TOOL_NAME, runCallContact, resolveRecipientNumber } from "./contactCallTool";
 
 export interface DevicePermissionsState {
   screen: boolean;
@@ -178,6 +179,7 @@ export function getRequiredPermissionForTool(
     case "phone_swipe":
     case "phone_switch_app":
     case "phone_send_message":
+    case PHONE_CALL_TOOL_NAME:
       return "touch";
     case "phone_camera_action":
       return args?.camera === "back" ? "backCamera" : "frontCamera";
@@ -200,6 +202,8 @@ export function describePhoneAction(toolName: string, args: Record<string, any> 
       return `Switch to app "${args.appName || ""}"`;
     case "phone_send_message":
       return `Send ${args.app || "WhatsApp"} message to ${args.recipient || "recipient"}: "${args.message || ""}"`;
+    case PHONE_CALL_TOOL_NAME:
+      return `Call ${args.name || args.number || "contact"}`;
     case "phone_capture_screen":
       return `Capture screen${args.reason ? ` (${args.reason})` : ""}`;
     case "phone_camera_action":
@@ -336,11 +340,15 @@ export async function runPermittedPhoneTool(
     } else if (toolName === "phone_switch_app") {
       result = await NativePhoneControl.switchApp({ appName: String(args.appName || "") });
     } else if (toolName === "phone_send_message") {
+      const msgApp = args.app ? String(args.app) : "whatsapp";
+      const msgRecipient = await resolveRecipientNumber(args.recipient ? String(args.recipient) : "", msgApp);
       result = await NativePhoneControl.sendMessage({
-        app: args.app ? String(args.app) : "whatsapp",
-        recipient: args.recipient ? String(args.recipient) : "",
+        app: msgApp,
+        recipient: msgRecipient,
         message: String(args.message || ""),
       });
+    } else if (toolName === PHONE_CALL_TOOL_NAME) {
+      result = await runCallContact(args);
     } else if (toolName === "phone_capture_screen") {
       const capture = await NativePhoneControl.captureScreen();
       result = {
