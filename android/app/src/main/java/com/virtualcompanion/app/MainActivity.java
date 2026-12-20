@@ -46,6 +46,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(ZoyaPhoneControlPlugin.class);
+        registerPlugin(ContactCallPlugin.class);
         super.onCreate(savedInstanceState);
 
         // Volume buttons always control the MEDIA slider while the app is open
