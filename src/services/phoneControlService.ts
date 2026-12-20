@@ -417,6 +417,12 @@ export async function runPermittedPhoneTool(
       },
     };
   } catch (err: any) {
+    // Show the permission screen right away so the user can just tap Allow
+    try {
+      if (/accessibility service is not enabled/i.test(String(err?.message || ""))) {
+        void NativePhoneControl.openAccessibilitySettings().catch(() => {});
+      }
+    } catch {}
     return {
       status: "failed",
       summary,

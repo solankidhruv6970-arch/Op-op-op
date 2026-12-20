@@ -51,6 +51,7 @@ public class SuhaniWakeWordService extends Service {
     private static volatile WakeWordListener listener = null;
 
     private Handler mainHandler;
+    private android.os.PowerManager.WakeLock cpuWakeLock;
     private SpeechRecognizer speechRecognizer;
     private boolean isListening = false;
     private boolean destroyed = false;
@@ -96,6 +97,14 @@ public class SuhaniWakeWordService extends Service {
         super.onCreate();
         mainHandler = new Handler(Looper.getMainLooper());
         createNotificationChannel();
+        try {
+            android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+            if (pm != null) {
+                cpuWakeLock = pm.newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "suhani:background");
+                cpuWakeLock.setReferenceCounted(false);
+                cpuWakeLock.acquire();
+            }
+        } catch (Exception ignored) {}
     }
 
     @Override
@@ -350,6 +359,9 @@ public class SuhaniWakeWordService extends Service {
 
     @Override
     public void onDestroy() {
+        try {
+            if (cpuWakeLock != null && cpuWakeLock.isHeld()) cpuWakeLock.release();
+        } catch (Exception ignored) {}
         destroyed = true;
         running = false;
         pausedForSession = false;
