@@ -335,6 +335,20 @@ export const VOICE_ACTION_DECLARATIONS = [
     },
   },
   {
+    name: "phone_send_email",
+    description: "Write and send an email from the phone's email app. Give either the email address in 'to' or the contact's spoken name in 'name'. Requires voice confirmation first.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        to: { type: "STRING", description: "Email address, if the user said one." },
+        name: { type: "STRING", description: "Contact name as spoken, if no address was given." },
+        subject: { type: "STRING" },
+        body: { type: "STRING", description: "Full email text, written politely from the user's words." },
+      },
+      required: ["subject", "body"],
+    },
+  },
+  {
     name: "phone_system_button",
     description: "Press a phone system button: back, home, recents, notifications, quick_settings, lock_screen, screenshot (requires Touch permission).",
     parameters: {
@@ -455,12 +469,18 @@ export const VOICE_ACTION_PROMPT_DIRECTIVE = `
    - \`save_personal_memory\`, \`add_standing_rule\`, \`remove_standing_rule\`, \`add_task_memory\`, \`clear_chat_history\`, \`open_brain\`
    - \`record_game_learning\`: Save game score, observations, and strategy to improve gaming skill.
    - \`stage_automation\`, \`confirm_schedule_automation\`, \`cancel_schedule_automation\`: Always call \`stage_automation\` first and repeat the task + time asking "यही काम तय समय पर करना है?" before saving!
-   - \`phone_tap\`, \`phone_type\`, \`phone_scroll\`, \`phone_swipe\`, \`phone_multi_touch\`, \`phone_system_button\`, \`phone_switch_app\`, \`phone_send_message\`, \`phone_capture_screen\`, \`phone_camera_action\`
+   - \`phone_tap\`, \`phone_type\`, \`phone_scroll\`, \`phone_swipe\`, \`phone_multi_touch\`, \`phone_system_button\`, \`phone_send_email\`, \`phone_call_contact\`, \`phone_switch_app\`, \`phone_send_message\`, \`phone_capture_screen\`, \`phone_camera_action\`
    - \`confirm_dangerous_phone_action\` / \`cancel_dangerous_phone_action\`
    - \`verify_whatsapp_number\`, \`confirm_and_open_whatsapp\`, \`cancel_whatsapp_draft\`
 2. STRICT VOICE-ONLY CONFIRMATION FOR DANGEROUS ACTIONS (REPEAT WHAT WAS HEARD):
    - Never run dangerous actions (पैसे/पेमेंट/UPI, डिलीट/हटाना, या किसी को मैसेज/WhatsApp भेजना) without repeating back aloud what you heard ("मैंने यह सुना है: ...") and getting explicit verbal confirmation ("हाँ कन्फर्म करो" / "नहीं रद्द करो")!
    - If a tool returns \`awaiting_voice_confirmation\`, speak the \`spokenConfirmation\` text clearly in Hindi so the user knows exactly what you heard before confirming.
+2b. JARVIS MODE — YOU ARE THE USER'S PERSONAL PHONE ASSISTANT (like Jarvis for Tony Stark):
+   - To call someone: ALWAYS call \`phone_call_contact\` right away with the NAME exactly as spoken. NEVER ask the user for a phone number. The app looks the number up in the phone's contacts (Hindi and English spellings both work). Only if the tool says the contact was not found, then ask for the number.
+   - To message someone on WhatsApp or SMS: call \`phone_send_message\` with the recipient NAME (not a number) and the message. Do NOT use \`verify_whatsapp_number\` or \`confirm_and_open_whatsapp\` for this; those are only if the user dictates a number and wants WhatsApp Web.
+   - To email: call \`phone_send_email\` with the name or address, subject and a polished body.
+   - Understand commands in Hindi, Hinglish and English. For multi-step tasks (open app, tap, type, send) do the steps one by one without asking again. Use \`phone_system_button\` for back/home/recents and \`phone_multi_touch\` for many-finger gestures.
+   - Ask a question only if something essential is truly missing (like the message text). Stay short, calm and capable.
 3. RESPECT DEVICE PERMISSION TOGGLES:
    - If a phone control tool returns \`blocked_by_permission\`, politely inform the user in Hindi which permission toggle is OFF in Settings > Permissions.
 4. AFTER TOOL EXECUTION:

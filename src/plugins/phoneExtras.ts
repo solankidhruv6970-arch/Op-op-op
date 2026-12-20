@@ -13,6 +13,8 @@ export interface ZoyaExtrasPlugin {
   }): Promise<{ success: boolean; message: string }>;
   globalAction(options: { name: string }): Promise<{ success: boolean; message: string }>;
   requestBackgroundAccess(options: { kind: "battery" | "overlay" }): Promise<{ opened: boolean }>;
+  autoSend(options: { timeoutMs?: number }): Promise<{ success: boolean; message: string }>;
+  composeEmail(options: { to: string; subject?: string; body?: string }): Promise<{ success: boolean }>;
 }
 
 const NativeExtras = registerPlugin<ZoyaExtrasPlugin>("ZoyaExtras", {
@@ -25,6 +27,12 @@ const NativeExtras = registerPlugin<ZoyaExtrasPlugin>("ZoyaExtras", {
     },
     async requestBackgroundAccess() {
       return { opened: false };
+    },
+    async autoSend() {
+      return { success: false, message: "Web preview" };
+    },
+    async composeEmail() {
+      return { success: false };
     },
   }),
 });

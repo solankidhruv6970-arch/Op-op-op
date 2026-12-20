@@ -76,4 +76,41 @@ public class ZoyaExtrasPlugin extends Plugin {
             call.reject("Could not open settings: " + e.getMessage());
         }
     }
+
+    @PluginMethod
+    public void autoSend(PluginCall call) {
+        ZoyaAccessibilityService service = ZoyaAccessibilityService.getInstance();
+        if (service == null) {
+            call.reject("Accessibility service is not enabled");
+            return;
+        }
+        String[] labels = new String[] { "Send", "SEND", "भेजें", "Send message" };
+        long timeout = call.getInt("timeoutMs", 8000);
+        service.autoPressLabel(labels, timeout, (success, message) -> {
+            JSObject ret = new JSObject();
+            ret.put("success", success);
+            ret.put("message", message);
+            call.resolve(ret);
+        });
+    }
+
+    @PluginMethod
+    public void composeEmail(PluginCall call) {
+        String to = call.getString("to", "").trim();
+        String subject = call.getString("subject", "");
+        String body = call.getString("body", "");
+        try {
+            Intent intent = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + Uri.encode(to)));
+            intent.putExtra(Intent.EXTRA_EMAIL, new String[] { to });
+            intent.putExtra(Intent.EXTRA_SUBJECT, subject);
+            intent.putExtra(Intent.EXTRA_TEXT, body);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(intent);
+            JSObject ret = new JSObject();
+            ret.put("success", true);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("Email app nahi khul saka: " + e.getMessage());
+        }
+    }
 }

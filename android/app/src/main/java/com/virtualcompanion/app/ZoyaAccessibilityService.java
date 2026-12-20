@@ -5,6 +5,9 @@ import android.accessibilityservice.GestureDescription;
 import android.graphics.Path;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import java.util.List;
 import android.util.DisplayMetrics;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -191,6 +194,50 @@ public class ZoyaAccessibilityService extends AccessibilityService {
         }
         boolean ok = performGlobalAction(action);
         callback.onComplete(ok, ok ? "Done: " + n : "Could not do: " + n);
+    }
+
+    // Presses a button (like "Send") by its label once it appears on screen. Retries until timeout.
+    public void autoPressLabel(final String[] labels, final long timeoutMs, final ActionCallback callback) {
+        final Handler handler = new Handler(Looper.getMainLooper());
+        final long deadline = System.currentTimeMillis() + Math.max(1000L, Math.min(15000L, timeoutMs));
+        handler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (tryPressOnce(labels)) {
+                    callback.onComplete(true, "Pressed send");
+                    return;
+                }
+                if (System.currentTimeMillis() >= deadline) {
+                    callback.onComplete(false, "Send button not found");
+                    return;
+                }
+                handler.postDelayed(this, 600L);
+            }
+        }, 1500L);
+    }
+
+    private boolean tryPressOnce(String[] labels) {
+        try {
+            AccessibilityNodeInfo root = getRootInActiveWindow();
+            if (root == null) return false;
+            for (String label : labels) {
+                List<AccessibilityNodeInfo> nodes = root.findAccessibilityNodeInfosByText(label);
+                if (nodes == null) continue;
+                for (AccessibilityNodeInfo n : nodes) {
+                    AccessibilityNodeInfo cur = n;
+                    int hops = 0;
+                    while (cur != null && hops < 4) {
+                        if (cur.isClickable() && cur.isEnabled()) {
+                            if (cur.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true;
+                        }
+                        cur = cur.getParent();
+                        hops++;
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return false;
     }
 
     public void performScroll(String direction, final ActionCallback callback) {
