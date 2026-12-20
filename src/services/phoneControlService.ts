@@ -177,6 +177,8 @@ export function getRequiredPermissionForTool(
     case "phone_type":
     case "phone_scroll":
     case "phone_swipe":
+    case "phone_multi_touch":
+    case "phone_system_button":
     case "phone_switch_app":
     case "phone_send_message":
     case PHONE_CALL_TOOL_NAME:
@@ -198,6 +200,10 @@ export function describePhoneAction(toolName: string, args: Record<string, any> 
       return `Scroll ${args.direction || "down"}`;
     case "phone_swipe":
       return `Swipe ${args.direction || `(${args.startX},${args.startY}) -> (${args.endX},${args.endY})`}`;
+    case "phone_multi_touch":
+      return `Multi-touch with ${Array.isArray(args.touches) ? args.touches.length : 0} fingers`;
+    case "phone_system_button":
+      return `Press ${args.button || "button"}`;
     case "phone_switch_app":
       return `Switch to app "${args.appName || ""}"`;
     case "phone_send_message":
@@ -337,6 +343,20 @@ export async function runPermittedPhoneTool(
         endY: Number(args.endY) || 500,
         durationMs: Number(args.durationMs) || 320,
       });
+    } else if (toolName === "phone_multi_touch") {
+      const touches = Array.isArray(args.touches) ? args.touches : [];
+      result = await NativePhoneControl.multiTouch({
+        strokes: touches.slice(0, 10).map((t: any) => ({
+          startX: Number(t.startX ?? t.x) || 540,
+          startY: Number(t.startY ?? t.y) || 960,
+          endX: t.endX !== undefined ? Number(t.endX) : undefined,
+          endY: t.endY !== undefined ? Number(t.endY) : undefined,
+          startMs: Number(t.startMs) || 0,
+          durationMs: Number(t.durationMs) || 120,
+        })),
+      });
+    } else if (toolName === "phone_system_button") {
+      result = await NativePhoneControl.globalAction({ name: String(args.button || "") });
     } else if (toolName === "phone_switch_app") {
       result = await NativePhoneControl.switchApp({ appName: String(args.appName || "") });
     } else if (toolName === "phone_send_message") {
