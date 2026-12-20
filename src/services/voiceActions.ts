@@ -309,6 +309,43 @@ export const VOICE_ACTION_DECLARATIONS = [
     },
   },
   {
+    name: "phone_multi_touch",
+    description: "Touch the screen with 2 to 10 fingers at the same time (games, pinch zoom, two-finger swipe). Each finger has start x,y and optional end x,y (drag), startMs and durationMs. Requires Touch permission.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        touches: {
+          type: "ARRAY",
+          description: "List of fingers.",
+          items: {
+            type: "OBJECT",
+            properties: {
+              startX: { type: "NUMBER" },
+              startY: { type: "NUMBER" },
+              endX: { type: "NUMBER" },
+              endY: { type: "NUMBER" },
+              startMs: { type: "NUMBER" },
+              durationMs: { type: "NUMBER" },
+            },
+            required: ["startX", "startY"],
+          },
+        },
+      },
+      required: ["touches"],
+    },
+  },
+  {
+    name: "phone_system_button",
+    description: "Press a phone system button: back, home, recents, notifications, quick_settings, lock_screen, screenshot (requires Touch permission).",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        button: { type: "STRING", description: "'back', 'home', 'recents', 'notifications', 'quick_settings', 'lock_screen' or 'screenshot'." },
+      },
+      required: ["button"],
+    },
+  },
+  {
     name: "phone_switch_app",
     description: "Switch to or open an app on the Android phone (e.g., WhatsApp, YouTube, Spotify, Chrome, Settings).",
     parameters: {
@@ -418,7 +455,7 @@ export const VOICE_ACTION_PROMPT_DIRECTIVE = `
    - \`save_personal_memory\`, \`add_standing_rule\`, \`remove_standing_rule\`, \`add_task_memory\`, \`clear_chat_history\`, \`open_brain\`
    - \`record_game_learning\`: Save game score, observations, and strategy to improve gaming skill.
    - \`stage_automation\`, \`confirm_schedule_automation\`, \`cancel_schedule_automation\`: Always call \`stage_automation\` first and repeat the task + time asking "यही काम तय समय पर करना है?" before saving!
-   - \`phone_tap\`, \`phone_type\`, \`phone_scroll\`, \`phone_swipe\`, \`phone_switch_app\`, \`phone_send_message\`, \`phone_capture_screen\`, \`phone_camera_action\`
+   - \`phone_tap\`, \`phone_type\`, \`phone_scroll\`, \`phone_swipe\`, \`phone_multi_touch\`, \`phone_system_button\`, \`phone_switch_app\`, \`phone_send_message\`, \`phone_capture_screen\`, \`phone_camera_action\`
    - \`confirm_dangerous_phone_action\` / \`cancel_dangerous_phone_action\`
    - \`verify_whatsapp_number\`, \`confirm_and_open_whatsapp\`, \`cancel_whatsapp_draft\`
 2. STRICT VOICE-ONLY CONFIRMATION FOR DANGEROUS ACTIONS (REPEAT WHAT WAS HEARD):
