@@ -1,5 +1,6 @@
 import NativePhoneControl from "../plugins/phoneControl";
 import NativeExtras from "../plugins/phoneExtras";
+import ContactCall from "../plugins/contactCall";
 import { PHONE_CALL_TOOL_NAME, runCallContact, resolveRecipientNumber } from "./contactCallTool";
 
 export interface DevicePermissionsState {
@@ -157,7 +158,7 @@ export function detectDangerousPhoneAction(
     };
   }
 
-  if (toolName === "phone_send_message") {
+  if (toolName === "phone_send_message" || toolName === "phone_send_email") {
     return {
       dangerous: true,
       reason: "Sending an external message requires your voice confirmation first",
@@ -180,6 +181,7 @@ export function getRequiredPermissionForTool(
     case "phone_swipe":
     case "phone_multi_touch":
     case "phone_system_button":
+    case "phone_send_email":
     case "phone_switch_app":
     case "phone_send_message":
     case PHONE_CALL_TOOL_NAME:
@@ -203,6 +205,8 @@ export function describePhoneAction(toolName: string, args: Record<string, any> 
       return `Swipe ${args.direction || `(${args.startX},${args.startY}) -> (${args.endX},${args.endY})`}`;
     case "phone_multi_touch":
       return `Multi-touch with ${Array.isArray(args.touches) ? args.touches.length : 0} fingers`;
+    case "phone_send_email":
+      return `Email to ${args.to || args.name || "recipient"}: "${args.subject || ""}"`;
     case "phone_system_button":
       return `Press ${args.button || "button"}`;
     case "phone_switch_app":
@@ -356,6 +360,21 @@ export async function runPermittedPhoneTool(
           durationMs: Number(t.durationMs) || 120,
         })),
       });
+    } else if (toolName === "phone_send_email") {
+      let to = String(args.to || "").trim();
+      if (!to.includes("@") && (args.name || to)) {
+        const found = await ContactCall.lookupEmail({ name: String(args.name || to) });
+        if (!found?.found || !found.email) {
+          throw new Error("Is naam ka email contacts me nahi mila. Email address bataiye.");
+        }
+        to = found.email;
+      }
+      result = await NativeExtras.composeEmail({
+        to,
+        subject: String(args.subject || ""),
+        body: String(args.body || ""),
+      });
+      void NativeExtras.autoSend({ timeoutMs: 9000 }).catch(() => {});
     } else if (toolName === "phone_system_button") {
       result = await NativeExtras.globalAction({ name: String(args.button || "") });
     } else if (toolName === "phone_switch_app") {
@@ -368,6 +387,8 @@ export async function runPermittedPhoneTool(
         recipient: msgRecipient,
         message: String(args.message || ""),
       });
+      // Messages are only sent after the user's voice confirmation, so press the Send button automatically
+      void NativeExtras.autoSend({ timeoutMs: 9000 }).catch(() => {});
     } else if (toolName === PHONE_CALL_TOOL_NAME) {
       result = await runCallContact(args);
     } else if (toolName === "phone_capture_screen") {
